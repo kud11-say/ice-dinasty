@@ -1,0 +1,26 @@
+[
+  {
+    "code": "vhl_01",
+    "name": "Артём Волков",
+    "position": "C",
+    "rarity": "rare",
+    "overall": 76,
+    "base_price": 600
+  },
+  {
+    "code": "vhl_02",
+    "name": "Денис Морозов",
+    "position": "RW",
+    "rarity": "common",
+    "overall": 71,
+    "base_price": 400
+  },
+  {
+    "code": "vhl_03",
+    "name": "Илья Соколов",
+    "position": "LD",
+    "rarity": "epic",
+    "overall": 80,
+    "base_price": 900
+  }
+]
