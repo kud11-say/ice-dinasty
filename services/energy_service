@@ -1,0 +1,32 @@
+from datetime import datetime
+from sqlalchemy import select
+from database.models import User
+from database.session import AsyncSessionLocal
+
+REGEN_PER_MINUTE = 1
+
+async def refresh_energy(tg_id: int) -> User | None:
+    async with AsyncSessionLocal() as session:
+        res = await session.execute(select(User).where(User.tg_id == tg_id))
+        user = res.scalar_one_or_none()
+        if not user:
+            return None
+        now = datetime.utcnow()
+        elapsed_minutes = int((now - user.last_energy_ts).total_seconds() // 60)
+        if elapsed_minutes > 0 and user.energy < user.max_energy:
+            user.energy = min(user.max_energy, user.energy + elapsed_minutes * REGEN_PER_MINUTE)
+            user.last_energy_ts = now
+            await session.commit()
+            await session.refresh(user)
+        return user
+
+async def spend_energy(tg_id: int, amount: int) -> tuple[bool, int]:
+    async with AsyncSessionLocal() as session:
+        res = await session.execute(select(User).where(User.tg_id == tg_id))
+        user = res.scalar_one_or_none()
+        if not user or user.energy < amount:
+            return False, user.energy if user else 0
+        user.energy -= amount
+        user.last_energy_ts = datetime.utcnow()
+        await session.commit()
+        return True, user.energy
